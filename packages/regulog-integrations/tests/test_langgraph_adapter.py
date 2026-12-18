@@ -5,7 +5,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 pytest.importorskip("langgraph", reason="langgraph not installed")
 
-from regulog_integrations.langgraph import ComplianceGraphBuilder, ComplianceState
+from regulog_integrations.langgraph import (
+    ComplianceGraphBuilder,
+    ComplianceState,
+    build_compliance_graph,
+)
 
 
 class TestComplianceGraphBuilder:
@@ -45,13 +49,43 @@ class TestComplianceGraphBuilder:
 
     def test_build_compliance_graph(self, monkeypatch):
         """build_compliance_graph returns a compiled graph."""
-        from regulog_integrations.langgraph import build_compliance_graph
-
         monkeypatch.setattr(
             "regulog_integrations.langgraph.ZVectorSearchTool.search", AsyncMock(return_value=[])
         )
         graph = build_compliance_graph()
         assert graph is not None
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("graph_options, expected", [({}, 5), ({"top_k": 10}, 10)])
+    async def test_retrieval_top_k(self, graph_options, expected):
+        """The graph limit is configurable and state can override it per invocation."""
+        search = MagicMock()
+
+        async def search_rules(query, top_k, domain):
+            return [
+                MagicMock(id=f"R{i}", title="Rule", text="text", domain=domain, authority="FCA")
+                for i in range(top_k)
+            ]
+
+        search.search = AsyncMock(side_effect=search_rules)
+        graph = build_compliance_graph(search_tool=search, **graph_options)
+        state: ComplianceState = {
+            "user_input": "I want to invest in Bitcoin",
+            "client_profile": {"knowledge_score": 2, "is_retail": True},
+            "regulations": [],
+            "compliance_result": {},
+            "response": "",
+        }
+
+        for inputs, limit in [({**state, "top_k": 2}, 2), (state, expected)]:
+            final = await graph.ainvoke(inputs)
+            search.search.assert_awaited_with(
+                state["user_input"], top_k=limit, domain="financial_services"
+            )
+            assert len(final["regulations"]) == limit
+            assert final["compliance_result"]["regulations_retrieved"] == [
+                f"R{i}" for i in range(limit)
+            ]
 
 
 FCA_SAMPLE = __import__("pathlib").Path(__file__).resolve().parents[3] / "examples" / "data" / "fca_sample_regulations.json"

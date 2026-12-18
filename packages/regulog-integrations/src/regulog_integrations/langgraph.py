@@ -20,7 +20,11 @@ except ImportError:
     END = None
 
 
-class ComplianceState(TypedDict):
+class _OptionalComplianceState(TypedDict, total=False):
+    top_k: int
+
+
+class ComplianceState(_OptionalComplianceState):
     """State schema for the compliance graph."""
     user_input: str
     client_profile: Dict[str, Any]
@@ -36,11 +40,13 @@ class ComplianceGraphBuilder:
         self,
         search_tool: Optional[ZVectorSearchTool] = None,
         verifier: Optional[ComplianceVerifier] = None,
+        top_k: int = 5,
     ):
         if not LANGGRAPH_AVAILABLE:
             raise ImportError("LangGraph is not installed. Install it with: pip install regulog-integrations[langgraph]")
         self.search_tool = search_tool or ZVectorSearchTool()
         self.verifier = verifier or ComplianceVerifier()
+        self.top_k = top_k
 
     def build(self) -> Any:
         """Build and compile the compliance graph."""
@@ -55,7 +61,7 @@ class ComplianceGraphBuilder:
             try:
                 results = await self.search_tool.search(
                     state["user_input"],
-                    top_k=5,
+                    top_k=state.get("top_k", self.top_k),
                     domain="financial_services",
                 )
             except Exception as exc:
@@ -128,8 +134,12 @@ class ComplianceGraphBuilder:
 def build_compliance_graph(
     search_tool: Optional[ZVectorSearchTool] = None,
     verifier: Optional[ComplianceVerifier] = None,
+    top_k: int = 5,
 ) -> Any:
     """Return a compiled compliance StateGraph.
+
+    Retrieve up to ``top_k`` regulations by default. A ``top_k`` key in the
+    graph state overrides this limit for that invocation.
 
     Usage:
         graph = build_compliance_graph()
@@ -142,5 +152,5 @@ def build_compliance_graph(
         })
         print(result["response"])
     """
-    builder = ComplianceGraphBuilder(search_tool=search_tool, verifier=verifier)
+    builder = ComplianceGraphBuilder(search_tool=search_tool, verifier=verifier, top_k=top_k)
     return builder.build()

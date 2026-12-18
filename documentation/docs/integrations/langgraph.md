@@ -29,7 +29,7 @@ rules = json.load(open("examples/data/fca_sample_regulations.json"))
 search = ZVectorSearchTool()
 search.load_regulations(rules)
 
-graph = build_compliance_graph(search_tool=search)
+graph = build_compliance_graph(search_tool=search, top_k=10)
 final = await graph.ainvoke({
     "user_input": "I want to invest £50,000 in Bitcoin",
     "client_profile": {"knowledge_score": 2, "is_retail": True},
@@ -55,13 +55,16 @@ graph LR
 | --- | --- | --- |
 | `user_input` | `str` | caller |
 | `client_profile` | `dict` (`knowledge_score`, `liquid_assets`, `age`, `risk_tolerance`, `is_retail`) | caller |
-| `regulations` | `list[dict]` | `regulation_search` (top 5) |
+| `top_k` | `int` (optional) | caller; overrides the graph's retrieval limit |
+| `regulations` | `list[dict]` | `regulation_search` (up to `top_k`) |
 | `compliance_result` | `dict`: `compliant`, `verdict`, `violations`, `regulations_cited`, `regulations_retrieved`, `escalation_reasons`, `proof_id`, ... | `compliance_verify` |
 | `response` | `str` | `response_format` |
 
 The verifier only checks the regulations retrieval returned. If retrieval misses the rule that would fire, the verdict is `escalated` (a person must review it), not `released`. A search or verifier error also gives `escalated`, with the error in `escalation_reasons`. For a small rule pack, a search tool that returns every rule is the safer choice; see [`examples/finance/langgraph_adviser.py`](https://github.com/esploro-group/regulog/blob/main/examples/finance/langgraph_adviser.py).
 
-`ComplianceGraphBuilder(search_tool=..., verifier=...).build()` is the same graph; `build_compliance_graph(...)` is shorthand.
+`ComplianceGraphBuilder(search_tool=..., verifier=..., top_k=10).build()` is the same graph;
+`build_compliance_graph(...)` is shorthand. Both default to retrieving up to five regulations.
+To override the limit for a single invocation, include a key such as `"top_k": 3` in the input state.
 
 ## Route on the verdict in a larger graph
 
