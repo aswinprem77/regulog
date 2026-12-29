@@ -37,6 +37,9 @@ COMMANDS = [
      "statute text, a reproducible decision_id. Packs are drafts with no legal review."),
     ("regulog verify ... --persist DIR", "Also write a replayable proof record to DIR."),
     ("regulog replay PROOF.json [--json]", "Re-run a proof record; exit 1 if it does not reproduce."),
+    ("regulog verify-record FILE_OR_DIR [--json]",
+     "Check one proof or a folder of *.json files: valid, tampered (exit 1) or no_hash "
+     "(written before records carried one)."),
     ("regulog samples [PACK] [--json]", "List sample packs and scenarios, or one pack's rules and Datalog."),
     ("regulog ui [--port 8765] [--no-browser]",
      "Local web UI on 127.0.0.1 (verify, proofs and replay, rules and retrieval, "
@@ -97,7 +100,7 @@ VERDICT_EXAMPLE: Dict[str, Any] = {
                                "COBS_14_3_1R", "SYSC_4_1_1R", "COBS_22_2_1R"],
     "regulations_retrieved": [],
     "derivation_steps": [{
-        "rule": "violation_crypto(\"CLIENT\"). :- is_high_risk(\"true\")., is_retail(\"true\")..",
+        "rule": "violation_crypto(\"CLIENT\") :- is_high_risk(\"true\"), is_retail(\"true\").",
         "substitution": {},
         "derived": "violation_crypto(\"CLIENT\").",
         "regulation_ids": ["COBS_22_2_1R"],

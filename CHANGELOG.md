@@ -13,6 +13,10 @@ has been published to PyPI or crates.io yet.
 - Framework adapter result dicts preserve backend evidence extensions, including carveout decision IDs and fact provenance for released verdicts, without changing built-in verifier payloads (#59).
 
 ### Added
+- `regulog verify-record DIR [--json]` checks `*.json` files in name order, reports each result and the totals, and exits 1 if any record was tampered with (#128).
+- Proof records carry `record_sha256`, a SHA-256 over their canonical JSON, and `regulog verify-record FILE` (or `regulog_core.verify_record`) reports whether a stored record is `valid`, `tampered` (exit 1) or has no hash because it predates the field (#92).
+- Local model routes (#96). OllamaAdapter defaults to localhost without a key (key-only configurations retain ollama.com), so request mock mode explicitly for offline demos. OllamaChatJudge now requires a model. OpenAI-compatible local endpoints can run without a key.
+- Google ADK adapter: `RegulogAdkPlugin` checks each tool call with regulog before it runs (#79).
 - CrewAI: `RegulogToolCallHook`, a before-tool-call hook that blocks any tool call regulog does not release, failing closed on errors (#83).
 - PydanticAI adapter (#33): `regulog_integrations.pydantic_ai` exposes the verifier and regulation retriever as typed `Tool`s, adds `RegulogOutputGuard` as an output validator that fails closed when the agent's final output is not released, and works with `ComplianceGate`-guarded typed action tools. New `pydantic-ai` extra, offline finance example (`examples/finance/pydantic_ai_adviser.py`) and integrations docs page.
 - LangChain: `RegulogToolMiddleware`, an `AgentMiddleware` for `create_agent(middleware=[...])` that blocks any tool call regulog does not release (#84).

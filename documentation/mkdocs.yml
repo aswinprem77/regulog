@@ -87,6 +87,7 @@ nav:
     - Extending regulog: architecture/extending-regulog.md
   - Integrations:
     - Overview: integrations/index.md
+    - Local models: integrations/local-models.md
     - LangChain: integrations/langchain.md
     - LangGraph: integrations/langgraph.md
     - CrewAI: integrations/crewai.md
@@ -94,6 +95,7 @@ nav:
     - Microsoft Agent Framework: integrations/agent-framework.md
     - Claude Agent SDK: integrations/claude-sdk.md
     - PydanticAI: integrations/pydantic-ai.md
+    - Google ADK: integrations/adk.md
     - Coding agents (Claude Code, Codex): integrations/agent-harnesses.md
     - carveout rule packs: carveout.md
   - Examples:

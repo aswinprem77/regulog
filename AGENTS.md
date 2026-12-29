@@ -34,6 +34,7 @@ Nothing is on PyPI yet; always run from a checkout with `uv run`.
 | Run a ready-made scenario | `regulog verify --example promotion-blocked --json` (ids: `regulog samples --json`) |
 | Check against your own rules | `regulog verify --rules-file rules.json --scenario "<request>" --client '{"knowledge_score": 2}' --json` |
 | Keep a proof record, then replay it | add `--persist DIR`; `regulog replay DIR/<proof_id>.json --json` |
+| Check a stored proof record was not edited | `regulog verify-record DIR/<proof_id>.json --json` (exit 1 if tampered) |
 | Inspect sample packs and their Datalog | `regulog samples [PACK] --json` |
 | Inspect the install | `regulog doctor --json` |
 
@@ -165,7 +166,7 @@ evaluate("crypto-promotions", "Get a £50 bonus on Bitcoin!").verdict  # "blocke
 ```
 
 Adapters live in `regulog_integrations` (`langchain`, `langgraph`, `crewai`,
-`autogen`, `pydantic_ai`, `claude_sdk`); each returns the verdict fields above. See
+`autogen`, `pydantic_ai`, `claude_sdk`, `adk`); each returns the verdict fields above. See
 `packages/regulog-integrations/README.md` and the docs' integrations pages for the
 support status of each framework.
 
